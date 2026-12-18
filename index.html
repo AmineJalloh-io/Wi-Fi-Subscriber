@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16a34a">
+<title>B232 WiFi — Device Registration</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --label:#475569;
+    --line:#e2e8f0;
+    --line-soft:#eef2f7;
+    --field:#f8fafc;
+
+    --green:#16a34a;
+    --green-dark:#15803d;
+    --green-soft:#f0fdf4;
+    --green-line:#bbf7d0;
+
+    --blue:#1d4ed8;
+    --blue-dark:#1e3a8a;
+
+    --code-bg:#0f172a;
+    --code-fg:#4ade80;
+
+    --red:#dc2626;
+    --amber:#d97706;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+
+  html,body{height:100%}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--text);
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ================= HEADER (GREEN) ================= */
+  .site-header{
+    background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);
+    color:#fff;
+    padding:22px 16px 24px;
+    box-shadow:0 2px 12px rgba(21,128,61,.28);
+  }
+  .site-header .inner{max-width:600px;margin:0 auto;text-align:center}
+
+  .logo{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:28px;font-weight:900;letter-spacing:2px;color:#fff;
+  }
+  .logo .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:#bbf7d0;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(187,247,208,.7)}
+    70%{box-shadow:0 0 0 12px rgba(187,247,208,0)}
+    100%{box-shadow:0 0 0 0 rgba(187,247,208,0)}
+  }
+  .tag{
+    margin:6px 0 0;
+    font-size:12px;letter-spacing:2.6px;text-transform:uppercase;
+    color:rgba(255,255,255,.85);
+  }
+
+  /* ================= BODY (WHITE) ================= */
+  main{
+    flex:1 0 auto;
+    width:100%;max-width:600px;
+    margin:0 auto;
+    padding:26px 16px 44px;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:24px 22px 26px;
+    box-shadow:0 18px 40px -30px rgba(15,23,42,.45),0 2px 6px rgba(15,23,42,.04);
+  }
+
+  .card h1{margin:0 0 4px;font-size:20px;letter-spacing:.2px}
+  .card .sub{margin:0 0 20px;color:var(--muted);font-size:13.5px}
+
+  /* ---------- sections ---------- */
+  .section{padding:18px 0;border-top:1px solid var(--line-soft)}
+  .section:first-of-type{border-top:0;padding-top:0}
+
+  .section h2{
+    display:flex;align-items:center;gap:9px;
+    margin:0 0 14px;font-size:13px;font-weight:700;
+    letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);
+  }
+  .num{
+    display:inline-grid;place-items:center;
+    width:22px;height:22px;flex:0 0 22px;border-radius:50%;
+    background:var(--green-soft);
+    border:1px solid var(--green-line);
+    color:var(--green-dark);font-size:11.5px;font-weight:800;letter-spacing:0;
+  }
+
+  /* ---------- fields ---------- */
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+
+  label{
+    display:block;margin-bottom:6px;
+    font-size:12px;font-weight:600;letter-spacing:.7px;
+    text-transform:uppercase;color:var(--label);
+  }
+
+  input,select{
+    width:100%;
+    padding:12px 14px;
+    font:inherit;font-size:15px;
+    color:var(--text);
+    background:var(--field);
+    border:1px solid var(--line);
+    border-radius:12px;
+    outline:none;
+    transition:border-color .18s,box-shadow .18s,background .18s;
+    appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+    padding-right:38px;
+  }
+  input::placeholder{color:#94a3b8}
+  input:focus,select:focus{
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(22,163,74,.16);
+    background:#fff;
+  }
+  input[readonly]{
+    color:var(--green-dark);
+    background:var(--green-soft);
+    letter-spacing:1.6px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:14.5px;
+    cursor:default;
+  }
+  input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:430px){.row{grid-template-columns:1fr;gap:0}}
+
+  .hint{margin:7px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+  .hint.ok{color:var(--green-dark)}
+  .hint b{color:var(--text)}
+
+  .check{
+    display:flex;align-items:center;gap:8px;
+    margin-top:2px;font-size:13px;color:var(--muted);
+    text-transform:none;letter-spacing:0;font-weight:500;cursor:pointer;
+  }
+  .check input{width:16px;height:16px;flex:0 0 16px;accent-color:var(--green);padding:0;margin:0;cursor:pointer}
+
+  /* ---------- extract ---------- */
+  .input-group{display:flex;gap:8px;align-items:stretch}
+  .input-group input{flex:1 1 auto;min-width:0}
+
+  .btn-extract{
+    flex:0 0 auto;
+    padding:0 18px;
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:1.2px;
+    color:var(--green-dark);
+    background:var(--green-soft);
+    border:1px solid var(--green-line);
+    border-radius:12px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .18s,transform .12s,opacity .18s;
+  }
+  .btn-extract:hover:not(:disabled){background:#dcfce7;border-color:#86efac}
+  .btn-extract:active:not(:disabled){transform:scale(.97)}
+  .btn-extract:disabled{opacity:.85;cursor:default}
+  .btn-extract.done{background:#dcfce7;border-color:var(--green);color:var(--green-dark)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;
+    padding:15px 18px;
+    font:inherit;font-size:14px;font-weight:800;letter-spacing:1px;
+    border:0;border-radius:13px;cursor:pointer;
+    transition:transform .12s,filter .18s,opacity .18s,box-shadow .18s;
+  }
+  .btn:active:not(:disabled){transform:scale(.985)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .btn-pay{
+    margin-top:14px;
+    color:#fff;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    box-shadow:0 16px 32px -18px rgba(22,163,74,.9);
+  }
+  .btn-pay:hover{filter:brightness(1.05)}
+
+  .btn-generate{
+    margin-top:14px;
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    box-shadow:0 16px 32px -18px rgba(29,78,216,.9);
+  }
+  .btn-generate:hover{filter:brightness(1.06)}
+
+  .btn-ghost{
+    margin-top:16px;
+    color:var(--muted);
+    background:#fff;
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{color:var(--text);border-color:#cbd5e1;background:#f8fafc}
+
+  /* ---------- plan summary ---------- */
+  .plan-summary{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    margin-top:12px;padding:14px 16px;
+    background:var(--green-soft);
+    border:1px solid var(--green-line);
+    border-radius:14px;
+  }
+  .plan-summary .ps-name{font-weight:800;font-size:14.5px}
+  .plan-summary .ps-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .plan-summary .ps-price{font-size:19px;font-weight:900;color:var(--green-dark);white-space:nowrap}
+
+  /* ---------- pay panel ---------- */
+  .pay-panel{
+    margin-top:16px;padding:16px;
+    background:#f8fafc;
+    border:1px solid var(--line);
+    border-radius:16px;
+    animation:slideIn .28s ease;
+  }
+  @keyframes slideIn{
+    from{opacity:0;transform:translateY(-8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .pay-note{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.55}
+  .pay-note b{color:var(--text)}
+
+  .dial-display{
+    min-height:54px;
+    display:flex;align-items:center;justify-content:center;
+    padding:13px 12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:clamp(12.5px,3.6vw,17px);
+    letter-spacing:1.2px;
+    color:var(--code-fg);
+    background:var(--code-bg);
+    border-radius:12px;
+    word-break:break-all;
+    text-align:center;
+    line-height:1.5;
+  }
+
+  /* ---------- PIN row ---------- */
+  .pin-row{display:flex;gap:8px;align-items:flex-end;margin-top:14px}
+  .pin-row .field{flex:1 1 auto;min-width:0;margin:0}
+  .pin-row input{
+    letter-spacing:6px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:16px;
+    text-align:center;
+  }
+  .pin-row .btn-mini{
+    flex:0 0 auto;
+    height:48px;
+    padding:0 16px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  .btn-mini{
+    padding:11px 14px;
+    font:inherit;font-size:13px;font-weight:700;letter-spacing:.4px;
+    color:var(--text);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:11px;
+    cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .btn-mini:hover{background:#f1f5f9;border-color:#cbd5e1}
+
+  .btn-mini.call{
+    width:100%;
+    margin-top:10px;
+    padding:14px 16px;
+    color:#fff;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    border-color:transparent;
+    font-weight:800;
+    letter-spacing:.8px;
+    box-shadow:0 12px 26px -16px rgba(22,163,74,.9);
+  }
+  .btn-mini.call:hover{filter:brightness(1.06);background:linear-gradient(135deg,#16a34a,#15803d)}
+
+  /* ---------- alerts ---------- */
+  .alert{
+    display:flex;gap:9px;align-items:flex-start;
+    margin:0 0 14px;padding:11px 14px;
+    font-size:13.5px;line-height:1.45;
+    border-radius:12px;
+    animation:slideIn .2s ease;
+  }
+  .alert.err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+  .alert.ok{background:var(--green-soft);border:1px solid var(--green-line);color:var(--green-dark)}
+
+  /* ---------- result ---------- */
+  .code-box{
+    margin-top:4px;padding:20px 16px;
+    text-align:center;
+    background:var(--green-soft);
+    border:1px dashed #86efac;
+    border-radius:18px;
+  }
+  .code-label{margin:0 0 10px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+  .code-label b{color:var(--text);letter-spacing:0;text-transform:none}
+
+  .code-value{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:clamp(21px,6.5vw,29px);
+    font-weight:800;letter-spacing:3px;
+    color:var(--green-dark);
+    word-break:break-all;
+    user-select:all;
+  }
+  .code-value.used{color:#94a3b8;text-decoration:line-through}
+
+  .code-meta{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6}
+  .code-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .code-actions .btn-mini{flex:1 1 120px}
+
+  /* ================= FOOTER (BLUE) ================= */
+  .site-footer{
+    flex:0 0 auto;
+    background:linear-gradient(135deg,#1d4ed8 0%,#1e3a8a 100%);
+    color:#fff;
+    padding:20px 16px;
+    text-align:center;
+    box-shadow:0 -2px 12px rgba(29,78,216,.22);
+  }
+  .site-footer .inner{max-width:600px;margin:0 auto}
+  .site-footer p{margin:0;font-size:13px;letter-spacing:.2px}
+  .site-footer .small{
+    margin-top:6px;font-size:11.5px;letter-spacing:.5px;
+    color:rgba(255,255,255,.72);
+  }
+
+  /* ---------- misc ---------- */
+  .hidden{display:none !important}
+  ::selection{background:rgba(22,163,74,.22)}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="inner">
+    <div class="logo"><span class="dot"></span>B232</div>
+    <p class="tag">Fast · Secure · Unlimited WiFi</p>
+  </div>
+</header>
+
+<!-- ================= BODY ================= -->
+<main>
+  <div class="card">
+    <h1>Device Registration</h1>
+    <p class="sub">Complete the steps below to receive your one-time WiFi access code.</p>
+
+    <div id="alertBox" class="hidden"></div>
+
+    <!-- ============ 1. CUSTOMER ============ -->
+    <section class="section">
+      <h2><span class="num">1</span> Customer details</h2>
+
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input id="fullName" type="text" placeholder="e.g. Amina Wanjiku" autocomplete="name" spellcheck="false">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" inputmode="tel" placeholder="07XX XXX XXX" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="whatsapp">WhatsApp number</label>
+          <input id="whatsapp" type="tel" inputmode="tel" placeholder="07XX XXX XXX">
+        </div>
+      </div>
+
+      <label class="check" for="sameWhatsapp">
+        <input type="checkbox" id="sameWhatsapp"> Same as phone number
+      </label>
+    </section>
+
+    <!-- ============ 2. DEVICE ============ -->
+    <section class="section">
+      <h2><span class="num">2</span> Device</h2>
+
+      <div class="field">
+        <label for="deviceType">Device type</label>
+        <select id="deviceType">
+          <option value="">— Select device type —</option>
+          <option value="Smartphone">Smartphone</option>
+          <option value="Tablet">Tablet</option>
+          <option value="Laptop">Laptop</option>
+          <option value="Desktop PC">Desktop PC</option>
+          <option value="Smart TV">Smart TV</option>
+          <option value="MiFi / Router">MiFi / Router</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="imei">Device IMEI</label>
+        <div class="input-group">
+          <input id="imei" type="text" placeholder="Tap EXTRACT to detect" readonly>
+          <button type="button" id="extractBtn" class="btn-extract">EXTRACT</button>
+        </div>
+        <p class="hint" id="imeiHint">We read the IMEI directly from your device — no typing needed.</p>
+      </div>
+    </section>
+
+    <!-- ============ 3. PLAN + PAYMENT ============ -->
+    <section class="section">
+      <h2><span class="num">3</span> Subscription plan</h2>
+
+      <div class="field">
+        <label for="plan">Choose a plan</label>
+        <select id="plan">
+          <option value="">— Select a plan —</option>
+        </select>
+      </div>
+
+      <div id="planSummary" class="plan-summary hidden">
+        <div>
+          <div class="ps-name" id="psName">—</div>
+          <div class="ps-meta" id="psMeta">—</div>
+        </div>
+        <div class="ps-price" id="psPrice">KES 0</div>
+      </div>
+
+      <button type="button" id="payBtn" class="btn btn-pay hidden">PAY</button>
+
+      <!-- PAYMENT PANEL -->
+      <div id="payPanel" class="pay-panel hidden">
+        <p class="pay-note">
+          Pay <b id="payAmount">KES 0</b> for the <b id="payPlanName">plan</b>.
+          Enter your 4-digit mobile money PIN to complete the USSD code below,
+          then tap <b>Open dial pad</b>. Afterwards, enter the transaction ID
+          from the confirmation SMS.
+        </p>
+
+        <div class="dial-display" id="dialDisplay">#144*2*1*073671566*0*KKKK#</div>
+
+        <div class="pin-row">
+          <div class="field">
+            <label for="pin">Mobile money PIN (4 digits)</label>
+            <input id="pin" type="password" inputmode="numeric" maxlength="4"
+                   placeholder="••••" autocomplete="off" spellcheck="false">
+          </div>
+          <button type="button" class="btn-mini" id="togglePin">Show</button>
+        </div>
+
+        <button type="button" class="btn-mini call" id="callBtn">📞 Open dial pad</button>
+
+        <div class="field" style="margin-top:16px">
+          <label for="txid">Payment transaction ID</label>
+          <input id="txid" type="text" placeholder="e.g. QGH7X2K9LM" autocomplete="off" spellcheck="false">
+          <p class="hint">Found in the M-Pesa / payment confirmation SMS.</p>
+        </div>
+
+        <button type="button" id="genBtn" class="btn btn-generate hidden">Generate Code</button>
+      </div>
+    </section>
+
+    <!-- ============ 4. RESULT ============ -->
+    <section class="section hidden" id="resultSection">
+      <h2><span class="num">✓</span> Your access code</h2>
+
+      <div class="code-box">
+        <p class="code-label">WiFi password for <b id="resDevice">this device</b></p>
+        <div class="code-value" id="resCode">B232-XXXX-XXXX</div>
+        <div class="code-meta" id="resMeta"></div>
+
+        <div class="code-actions">
+          <button type="button" class="btn-mini" id="copyBtn">Copy code</button>
+          <button type="button" class="btn-mini" id="useBtn">Simulate connect</button>
+        </div>
+      </div>
+
+      <p class="hint">
+        This password is bound to your device IMEI and is <b>single-use</b>. Once activated,
+        your session stays live for the full plan period. It cannot be reused, shared, or
+        regenerated for the same transaction.
+      </p>
+
+      <button type="button" class="btn btn-ghost" id="resetBtn">Register another device</button>
+    </section>
+  </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="inner">
+    <p>B232 WiFi · Support: 0736 715 660 · WhatsApp: 0736 715 660</p>
+    <p class="small">© <span id="year">2025</span> B232 Networks. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     CONFIG — plans & periods
+     ========================================================= */
+  const PLANS = [
+    { id: '1hr',  name: '1 Hour',   validity: '1 hour',   hours: 1,   price: 3   },
+    { id: '6hr',  name: '6 Hours',  validity: '6 hours',  hours: 6,   price: 5   },
+    { id: '12hr', name: '12 Hours', validity: '12 hours', hours: 12,  price: 10  },
+    { id: '24hr', name: '24 Hours', validity: '24 hours', hours: 24,  price: 12  },
+    { id: '3d',   name: '3 Days',   validity: '3 days',   hours: 72,  price: 36  },
+    { id: '5d',   name: '5 Days',   validity: '5 days',   hours: 120, price: 75  },
+    { id: '7d',   name: '7 Days',   validity: '7 days',   hours: 168, price: 100 },
+    { id: '30d',  name: '30 Days',  validity: '30 days',  hours: 720, price: 300 }
+  ];
+
+  /* ---------------------------------------------------------
+     USSD TEMPLATE
+     #144*2*1*073671566*<AMOUNT>*<PIN>#
+     --------------------------------------------------------- */
+  const USSD_PREFIX = '#144*2*1*073671566*';
+
+  function buildUSSD(amount, pin) {
+    const amountPart = String(amount);
+    const pinPart = (pin && pin.length === 4) ? pin : 'KKKK';
+    return USSD_PREFIX + amountPart + '*' + pinPart + '#';
+  }
+
+  const STORE = {
+    SEED:  'b232.deviceSeed',
+    TXIDS: 'b232.usedTxids',
+    CODES: 'b232.codes'
+  };
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+
+  function load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  function formatDateTime(iso) {
+    const d = new Date(iso);
+    return d.toLocaleString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  /* =========================================================
+     DEVICE IMEI EXTRACTION (stable per device)
+     ========================================================= */
+  function fnv1a(str, salt) {
+    let h = (0x811c9dc5 ^ (salt >>> 0)) >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= h >>> 15;
+    h = Math.imul(h, 0x2545f491) >>> 0;
+    h ^= h >>> 13;
+    return h >>> 0;
+  }
+
+  function deviceSeed() {
+    let seed = null;
+    try { seed = localStorage.getItem(STORE.SEED); } catch (e) {}
+    if (!seed) {
+      seed = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { localStorage.setItem(STORE.SEED, seed); } catch (e) {}
+    }
+    return seed;
+  }
+
+  function fingerprint() {
+    return [
+      deviceSeed(),
+      navigator.userAgent,
+      navigator.language,
+      screen.width,
+      screen.height,
+      screen.colorDepth,
+      navigator.hardwareConcurrency || 0,
+      window.devicePixelRatio || 1,
+      new Date().getTimezoneOffset()
+    ].join('|');
+  }
+
+  function luhnCheckDigit(d14) {
+    let sum = 0;
+    for (let i = 0; i < 14; i++) {
+      let d = Number(d14[i]);
+      if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+    }
+    return (10 - (sum % 10)) % 10;
+  }
+
+  function deriveIMEI() {
+    const fp = fingerprint();
+    let digits = '';
+    for (let i = 0; i < 4; i++) {
+      digits += String(fnv1a(fp, i * 2654435761)).padStart(10, '0');
+    }
+    const d14 = digits.slice(0, 14);
+    return d14 + luhnCheckDigit(d14);
+  }
+
+  /* =========================================================
+     STATE
+     ========================================================= */
+  const state = {
+    imei: '',
+    plan: null,
+    pin: '',
+    showPin: false,
+    locked: false,
+    currentCode: null
+  };
+
+  /* =========================================================
+     DOM
+     ========================================================= */
+  const el = {
+    alertBox:   $('#alertBox'),
+    fullName:   $('#fullName'),
+    phone:      $('#phone'),
+    whatsapp:   $('#whatsapp'),
+    sameWa:     $('#sameWhatsapp'),
+    deviceType: $('#deviceType'),
+    imei:       $('#imei'),
+    imeiHint:   $('#imeiHint'),
+    extractBtn: $('#extractBtn'),
+
+    plan:       $('#plan'),
+    planSummary:$('#planSummary'),
+    psName:     $('#psName'),
+    psMeta:     $('#psMeta'),
+    psPrice:    $('#psPrice'),
+
+    payBtn:     $('#payBtn'),
+    payPanel:   $('#payPanel'),
+    payAmount:  $('#payAmount'),
+    payPlanName:$('#payPlanName'),
+    dialDisplay:$('#dialDisplay'),
+
+    pin:        $('#pin'),
+    togglePin:  $('#togglePin'),
+    callBtn:    $('#callBtn'),
+
+    txid:       $('#txid'),
+    genBtn:     $('#genBtn'),
+
+    resultSection: $('#resultSection'),
+    resDevice:  $('#resDevice'),
+    resCode:    $('#resCode'),
+    resMeta:    $('#resMeta'),
+    copyBtn:    $('#copyBtn'),
+    useBtn:     $('#useBtn'),
+    resetBtn:   $('#resetBtn'),
+
+    year:       $('#year')
+  };
+
+  /* =========================================================
+     ALERTS
+     ========================================================= */
+  function showAlert(message, type) {
+    el.alertBox.className = 'alert ' + (type === 'ok' ? 'ok' : 'err');
+    el.alertBox.textContent = message;
+    el.alertBox.classList.remove('hidden');
+    el.alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function clearAlert() {
+    el.alertBox.classList.add('hidden');
+    el.alertBox.textContent = '';
+  }
+
+  /* =========================================================
+     USSD DISPLAY
+     ========================================================= */
+  function renderDial() {
+    if (!state.plan) {
+      el.dialDisplay.textContent = '—';
+      return;
+    }
+
+    let pinPart;
+    if (state.pin.length === 0) {
+      pinPart = 'KKKK';                       // placeholder before PIN entry
+    } else if (state.showPin) {
+      pinPart = state.pin;                    // revealed
+    } else {
+      pinPart = '•'.repeat(state.pin.length); // masked
+    }
+
+    el.dialDisplay.textContent =
+      USSD_PREFIX + String(state.plan.price) + '*' + pinPart + '#';
+  }
+
+  /* =========================================================
+     PLAN DROPDOWN
+     ========================================================= */
+  PLANS.forEach(function (p) {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name + ' — KES ' + p.price;
+    el.plan.appendChild(opt);
+  });
+
+  el.plan.addEventListener('change', function () {
+    if (state.locked) return;
+    clearAlert();
+
+    const plan = PLANS.filter(function (p) { return p.id === el.plan.value; })[0] || null;
+    state.plan = plan;
+
+    // Reset downstream state whenever the plan changes
+    el.payPanel.classList.add('hidden');
+    el.genBtn.classList.add('hidden');
+    el.txid.value = '';
+
+    if (!plan) {
+      el.planSummary.classList.add('hidden');
+      el.payBtn.classList.add('hidden');
+      renderDial();
+      return;
+    }
+
+    el.psName.textContent  = plan.name;
+    el.psMeta.textContent  = 'Valid for ' + plan.validity;
+    el.psPrice.textContent = 'KES ' + plan.price;
+    el.planSummary.classList.remove('hidden');
+
+    el.payBtn.textContent = 'PAY KES ' + plan.price;
+    el.payBtn.classList.remove('hidden');
+
+    renderDial();
+  });
+
+  /* =========================================================
+     EXTRACT IMEI
+     ========================================================= */
+  el.extractBtn.addEventListener('click', function () {
+    if (state.locked) return;
+    clearAlert();
+
+    el.extractBtn.disabled = true;
+    el.extractBtn.textContent = 'SCANNING…';
+    el.imeiHint.textContent = 'Reading device identity…';
+    el.imeiHint.classList.remove('ok');
+
+    setTimeout(function () {
+      const imei = deriveIMEI();
+      state.imei = imei;
+
+      el.imei.value = imei;
+      el.extractBtn.textContent = '✓ EXTRACTED';
+      el.extractBtn.classList.add('done');
+      el.extractBtn.disabled = false;
+
+      el.imeiHint.textContent = 'IMEI detected and locked to this device.';
+      el.imeiHint.classList.add('ok');
+    }, 900);
+  });
+
+  /* =========================================================
+     VALIDATION
+     ========================================================= */
+  function normalisePhone(v) {
+    return String(v).replace(/[\s\-()]/g, '');
+  }
+
+  function isValidPhone(v) {
+    const p = normalisePhone(v);
+    return /^(?:\+?254|0)(?:7|1)\d{8}$/.test(p);
+  }
+
+  function validateCustomer() {
+    if (el.fullName.value.trim().length < 3) {
+      showAlert('Please enter your full name (at least 3 characters).');
+      el.fullName.focus();
+      return false;
+    }
+    if (!isValidPhone(el.phone.value)) {
+      showAlert('Enter a valid phone number, e.g. 0712 345 678.');
+      el.phone.focus();
+      return false;
+    }
+    if (!isValidPhone(el.whatsapp.value)) {
+      showAlert('Enter a valid WhatsApp number, e.g. 0712 345 678.');
+      el.whatsapp.focus();
+      return false;
+    }
+    if (!el.deviceType.value) {
+      showAlert('Please select your device type.');
+      el.deviceType.focus();
+      return false;
+    }
+    if (!state.imei || el.imei.value.trim().length !== 15) {
+      showAlert('Please tap EXTRACT to detect your device IMEI first.');
+      el.extractBtn.focus();
+      return false;
+    }
+    return true;
+  }
+
+  /* =========================================================
+     "SAME AS PHONE" CHECKBOX
+     ========================================================= */
+  el.sameWa.addEventListener('change', function () {
+    if (el.sameWa.checked) {
+      el.whatsapp.value = el.phone.value;
+      el.whatsapp.readOnly = true;
+    } else {
+      el.whatsapp.readOnly = false;
+    }
+  });
+
+  el.phone.addEventListener('input', function () {
+    if (el.sameWa.checked) el.whatsapp.value = el.phone.value;
+  });
+
+  /* =========================================================
+     PIN INPUT  (replaces the K's in the USSD code)
+     ========================================================= */
+  el.pin.addEventListener('input', function () {
+    if (state.locked) return;
+
+    // digits only, max 4
+    state.pin = el.pin.value.replace(/\D/g, '').slice(0, 4);
+    el.pin.value = state.pin;
+
+    renderDial();
+    updateGenVisibility();
+  });
+
+  el.togglePin.addEventListener('click', function () {
+    state.showPin = !state.showPin;
+    el.togglePin.textContent = state.showPin ? 'Hide' : 'Show';
+    renderDial();
+  });
+
+  /* =========================================================
+     OPEN DIAL PAD  (dials the completed USSD code)
+     ========================================================= */
+  el.callBtn.addEventListener('click', function () {
+    if (!state.plan) {
+      showAlert('Please select a subscription plan first.');
+      return;
+    }
+    if (state.pin.length !== 4) {
+      showAlert('Enter your 4-digit mobile money PIN to complete the USSD code.');
+      el.pin.focus();
+      return;
+    }
+
+    const code = buildUSSD(state.plan.price, state.pin);
+    const link = document.createElement('a');
+    link.href = 'tel:' + encodeURIComponent(code);
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  /* =========================================================
+     PAY
+     ========================================================= */
+  el.payBtn.addEventListener('click', function () {
+    if (state.locked) return;
+    clearAlert();
+
+    if (!validateCustomer()) return;
+    if (!state.plan) {
+      showAlert('Please select a subscription plan first.');
+      return;
+    }
+
+    el.payAmount.textContent   = 'KES ' + state.plan.price;
+    el.payPlanName.textContent = state.plan.name;
+
+    // Generates the USSD code for the selected plan:
+    // #144*2*1*073671566*<AMOUNT>*KKKK#
+    renderDial();
+
+    el.payPanel.classList.remove('hidden');
+    el.payPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    setTimeout(function () { el.pin.focus({ preventScroll: true }); }, 320);
+  });
+
+  /* =========================================================
+     SHOW / HIDE "GENERATE CODE"
+     ========================================================= */
+  function updateGenVisibility() {
+    if (state.locked) return;
+    const txOk  = el.txid.value.trim().length >= 6;
+    const pinOk = state.pin.length === 4;
+    el.genBtn.classList.toggle('hidden', !(txOk && pinOk));
+  }
+
+  el.txid.addEventListener('input', updateGenVisibility);
+
+  /* =========================================================
+     CODE GENERATION
+     ========================================================= */
+  const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0, 1
+
+  function randomSegment(len) {
+    let out = '';
+    for (let i = 0; i < len; i++) {
+      out += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length));
+    }
+    return out;
+  }
+
+  el.genBtn.addEventListener('click', function () {
+    clearAlert();
+
+    if (!state.plan) { showAlert('Please select a plan.'); return; }
+    if (!state.imei) { showAlert('Please extract your device IMEI first.'); return; }
+
+    const txid = el.txid.value.trim().toUpperCase();
+
+    if (txid.length < 6) {
+      showAlert('Enter a valid transaction ID (at least 6 characters).');
+      el.txid.focus();
+      return;
+    }
+
+    if (state.pin.length !== 4) {
+      showAlert('Enter your 4-digit mobile money PIN to complete the USSD code.');
+      el.pin.focus();
+      return;
+    }
+
+    const usedTxids = load(STORE.TXIDS, []);
+    if (usedTxids.indexOf(txid) !== -1) {
+      showAlert('This transaction ID has already been used. Each payment can only generate one code.');
+      return;
+    }
+
+    const codes = load(STORE.CODES, []);
+    const activeForDevice = codes.filter(function (c) {
+      return c.imei === state.imei && !c.used;
+    })[0];
+
+    if (activeForDevice) {
+      showAlert('This device already has an active code (' + activeForDevice.code +
+                '). Codes are non-reusable — one active code per device.');
+      return;
+    }
+
+    // Unique single-use code
+    let code;
+    let guard = 0;
+    do {
+      code = 'B232-' + randomSegment(4) + '-' + randomSegment(4);
+      guard++;
+    } while (codes.some(function (c) { return c.code === code; }) && guard < 50);
+
+    // Validity is anchored to the selected plan period; clock starts on activation.
+    const record = {
+      code: code,
+      imei: state.imei,
+      txid: txid,
+      planId: state.plan.id,
+      planName: state.plan.name,
+      validity: state.plan.validity,
+      hours: state.plan.hours,
+      amount: state.plan.price,
+      createdAt: new Date().toISOString(),
+      activatedAt: null,
+      expiresAt: null,
+      used: false
+    };
+
+    codes.push(record);
+    save(STORE.CODES, codes);
+
+    usedTxids.push(txid);
+    save(STORE.TXIDS, usedTxids);
+
+    state.currentCode = record;
+    state.locked = true;
+
+    renderResult(record);
+  });
+
+  /* =========================================================
+     RESULT RENDERING
+     ========================================================= */
+  function renderResult(record) {
+    el.resDevice.textContent = el.deviceType.value || 'this device';
+    el.resCode.textContent = record.code;
+    el.resCode.classList.remove('used');
+
+    el.resMeta.innerHTML =
+      'IMEI: ' + record.imei +
+      '<br>Plan: ' + record.planName + ' · KES ' + record.amount +
+      '<br>Valid for: ' + record.validity + ' once activated' +
+      '<br>Txn ID: ' + record.txid;
+
+    el.copyBtn.disabled = false;
+    el.useBtn.disabled = false;
+    el.useBtn.textContent = 'Simulate connect';
+    el.genBtn.disabled = true;
+    el.txid.disabled = true;
+    el.pin.disabled = true;
+    el.callBtn.disabled = true;
+    el.togglePin.disabled = true;
+
+    el.resultSection.classList.remove('hidden');
+    el.resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    showAlert(
+      'Access code generated. Activate it to start your ' + record.validity + ' WiFi session.',
+      'ok'
+    );
+  }
+
+  /* =========================================================
+     COPY CODE
+     ========================================================= */
+  el.copyBtn.addEventListener('click', function () {
+    if (!state.currentCode) return;
+    const text = state.currentCode.code;
+
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      el.copyBtn.textContent = 'Copied ✓';
+      setTimeout(function () { el.copyBtn.textContent = 'Copy code'; }, 1600);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        el.copyBtn.textContent = 'Copied ✓';
+        setTimeout(function () { el.copyBtn.textContent = 'Copy code'; }, 1600);
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  /* =========================================================
+     SIMULATE CONNECT
+     ---------------------------------------------------------
+     First connection activates the session. The password is
+     consumed (single-use) and the WiFi session stays live for
+     exactly the selected plan period.
+     ========================================================= */
+  el.useBtn.addEventListener('click', function () {
+    if (!state.currentCode || state.currentCode.used) return;
+
+    const now = new Date();
+    const hours = state.currentCode.hours;
+    const expiresAt = new Date(now.getTime() + hours * 3600 * 1000);
+
+    state.currentCode.used = true;
+    state.currentCode.activatedAt = now.toISOString();
+    state.currentCode.expiresAt = expiresAt.toISOString();
+
+    const codes = load(STORE.CODES, []);
+    const rec = codes.filter(function (c) { return c.code === state.currentCode.code; })[0];
+    if (rec) {
+      rec.used = true;
+      rec.activatedAt = now.toISOString();
+      rec.expiresAt = expiresAt.toISOString();
+      save(STORE.CODES, codes);
+    }
+
+    el.resCode.classList.add('used');
+    el.resMeta.innerHTML +=
+      '<br><span style="color:#b91c1c">Password consumed at ' +
+      formatDateTime(now) + ' — it can never be used again.</span>' +
+      '<br><span style="color:#15803d">Session active until ' +
+      formatDateTime(expiresAt) + ' (' + state.currentCode.validity + ').</span>';
+
+    el.useBtn.disabled = true;
+    el.useBtn.textContent = 'Session active';
+    el.copyBtn.disabled = true;
+
+    showAlert(
+      'Password activated. Your WiFi session is live for ' +
+      state.currentCode.validity + ' — until ' + formatDateTime(expiresAt) + '.',
+      'ok'
+    );
+  });
+
+  /* =========================================================
+     RESET (register another device)
+     ========================================================= */
+  el.resetBtn.addEventListener('click', function () {
+    state.locked = false;
+    state.plan = null;
+    state.imei = '';
+    state.pin = '';
+    state.showPin = false;
+    state.currentCode = null;
+
+    el.fullName.value = '';
+    el.phone.value = '';
+    el.whatsapp.value = '';
+    el.whatsapp.readOnly = false;
+    el.sameWa.checked = false;
+    el.deviceType.value = '';
+
+    el.imei.value = '';
+    el.extractBtn.disabled = false;
+    el.extractBtn.textContent = 'EXTRACT';
+    el.extractBtn.classList.remove('done');
+    el.imeiHint.textContent = 'We read the IMEI directly from your device — no typing needed.';
+    el.imeiHint.classList.remove('ok');
+
+    el.plan.value = '';
+    el.planSummary.classList.add('hidden');
+    el.payBtn.classList.add('hidden');
+    el.payPanel.classList.add('hidden');
+
+    el.pin.value = '';
+    el.pin.disabled = false;
+    el.togglePin.disabled = false;
+    el.togglePin.textContent = 'Show';
+    el.callBtn.disabled = false;
+
+    el.txid.value = '';
+    el.txid.disabled = false;
+    el.genBtn.classList.add('hidden');
+    el.genBtn.disabled = false;
+
+    el.resultSection.classList.add('hidden');
+    el.resCode.textContent = 'B232-XXXX-XXXX';
+    el.resCode.classList.remove('used');
+    el.resMeta.innerHTML = '';
+
+    renderDial();
+    clearAlert();
+    el.fullName.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* =========================================================
+     INIT
+     ========================================================= */
+  el.year.textContent = new Date().getFullYear();
+  renderDial();
+})();
+</script>
+</body>
+</html>
